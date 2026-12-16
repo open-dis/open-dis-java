@@ -44,7 +44,7 @@ public class SignalPdu extends RadioCommunicationsFamilyPdu implements Serializa
     /**
      * length of data in bits
      */
-    protected short dataLength;
+    protected int dataLength;
 
     /**
      * number of samples
@@ -182,11 +182,11 @@ public class SignalPdu extends RadioCommunicationsFamilyPdu implements Serializa
      * IAW IEEE 1278.1, this field shall specify the number of **bits** of digital
      * voice audio or digital data being sent in this Signal PDU.
      */
-    public short getDataLength() {
-        return (short) dataLength;
+    public int getDataLength() {
+        return dataLength;
     }
 
-    public void setDataLength(short pDataLength) {
+    public void setDataLength(int pDataLength) {
         dataLength = pDataLength;
     }
 
@@ -214,7 +214,7 @@ public class SignalPdu extends RadioCommunicationsFamilyPdu implements Serializa
             dos.writeShort((short) encodingScheme);
             dos.writeShort((short) tdlType);
             dos.writeInt((int) sampleRate);
-            dos.writeShort((short) dataLength);
+            dos.writeShort(dataLength);
             dos.writeShort((short) samples);
             dos.write(data);
 
@@ -249,7 +249,7 @@ public class SignalPdu extends RadioCommunicationsFamilyPdu implements Serializa
             encodingScheme = (int) dis.readUnsignedShort();
             tdlType = (int) dis.readUnsignedShort();
             sampleRate = dis.readInt();
-            dataLength = dis.readShort();
+            dataLength = dis.readUnsignedShort();
             samples = dis.readShort();
             data = new byte[dataLength / Byte.SIZE];
             dis.read(data);
@@ -312,7 +312,7 @@ public class SignalPdu extends RadioCommunicationsFamilyPdu implements Serializa
         encodingScheme = (int) (buff.getShort() & 0xFFFF);
         tdlType = (int) (buff.getShort() & 0xFFFF);
         sampleRate = buff.getInt();
-        dataLength = buff.getShort();
+        dataLength = buff.getShort() & 0xFFFF;
         samples = buff.getShort();
         data = new byte[dataLength / Byte.SIZE];
         buff.get(data);
